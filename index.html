@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Tools 3 in 1 • Traduction Live</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #131d31;
+    --card2: #1b2942;
+    --border: #2b3f61;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 100px;
+  }
+  .header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  h1 { font-size: 18px; margin: 0; font-weight: 700; }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    background: rgba(34,197,94,.18); color: var(--green); border: 1px solid rgba(34,197,94,.4);
+    padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .badge.off { background: rgba(148,163,184,.15); color: var(--muted); border-color: var(--border); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab {
+    flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; text-align: center;
+  }
+  .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .card-title { font-size: 14px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; gap: 6px; }
+  label { display: block; font-size: 11px; color: var(--muted); margin: 8px 0 4px; }
+  input, select, textarea {
+    width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 14px; outline: none;
+  }
+  textarea { resize: vertical; min-height: 64px; font-size: 13px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; font-size: 13px;
+  }
+  .switch { position: relative; width: 46px; height: 26px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background: var(--card2);
+    border: 1px solid var(--border); border-radius: 26px; transition: .2s;
+  }
+  .slider:before {
+    content: ""; position: absolute; height: 20px; width: 20px; left: 3px; top: 2px;
+    background: var(--muted); border-radius: 50%; transition: .2s;
+  }
+  input:checked + .slider { background: var(--blue); border-color: var(--blue); }
+  input:checked + .slider:before { transform: translateX(20px); background: #fff; }
+  .btn {
+    width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 15px;
+    font-weight: 700; cursor: pointer; color: #fff; background: var(--blue); margin-top: 6px;
+  }
+  .btn.stop { background: var(--red); }
+  .btn.secondary { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
+  .log-box {
+    background: #060b14; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; height: 190px; overflow-y: auto; font-family: ui-monospace, monospace;
+    font-size: 12px; line-height: 1.5;
+  }
+  .log-line { margin-bottom: 6px; word-break: break-word; }
+  .log-orig { color: #93c5fd; }
+  .log-trad { color: #6ee7b7; }
+  .log-sys { color: #fbbf24; }
+  .meter-wrap { height: 6px; background: var(--card2); border-radius: 4px; overflow: hidden; margin: 10px 0; }
+  .meter { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width .08s; }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Tools 3 in 1 • Live</h1>
+    <div class="sub">Traduction vocale bidirectionnelle • Gemini Live</div>
+  </div>
+  <div id="liveBadge" class="badge off">● Hors ligne</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tabLocal">🎧 Écoute locale</div>
+  <div class="tab" id="tabCall">📞 Mode Appel / HP</div>
+</div>
+
+<div class="card">
+  <div class="card-title">🎙️ Voix, Accent & Tonalité</div>
+  <div class="grid2">
+    <div>
+      <label>Langue cible (interlocuteur)</label>
+      <select id="targetLang">
+        <option value="Anglais (Américain)">Anglais (Américain)</option>
+        <option value="Anglais (Britannique)">Anglais (Britannique)</option>
+        <option value="Espagnol">Espagnol</option>
+        <option value="Allemand">Allemand</option>
+        <option value="Italien">Italien</option>
+        <option value="Arabe">Arabe</option>
+        <option value="Portugais">Portugais</option>
+        <option value="Chinois (Mandarin)">Chinois (Mandarin)</option>
+      </select>
+    </div>
+    <div>
+      <label>Timbre de voix</label>
+      <select id="voiceName">
+        <option value="Charon">Charon — Posé</option>
+        <option value="Puck">Puck — Dynamique</option>
+        <option value="Kore">Kore — Clair</option>
+        <option value="Fenrir">Fenrir — Grave</option>
+        <option value="Aoede">Aoede — Doux</option>
+        <option value="Zephyr">Zephyr — Expressif</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid2">
+    <div>
+      <label>Accent</label>
+      <select id="accent">
+        <option value="Américain neutre">Américain neutre</option>
+        <option value="Britannique">Britannique</option>
+        <option value="Canadien">Canadien</option>
+        <option value="International">International</option>
+      </select>
+    </div>
+    <div>
+      <label>Tonalité</label>
+      <select id="tone">
+        <option value="Naturel">Naturel</option>
+        <option value="Expressif">Expressif</option>
+        <option value="Professionnel">Professionnel</option>
+        <option value="Calme">Calme</option>
+      </select>
+    </div>
+  </div>
+  <label>Instruction personnalisée (optionnel)</label>
+  <textarea id="customPrompt" placeholder="Ex: Traduis de façon très directe et polie..."></textarea>
+</div>
+
+<div class="card">
+  <div class="card-title">🔊 Écoute locale (Test)</div>
+  <label>Langue de l’interlocuteur</label>
+  <input id="interlocutorLang" value="Anglais (English)" />
+  <div class="toggle-row">
+    <span>Mode anti-boucle (coupe le micro quand l'IA parle)</span>
+    <label class="switch">
+      <input type="checkbox" id="antiLoop" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="hint">💡 Sur iPhone, utilisez de préférence des AirPods ou écouteurs pour éviter que le haut-parleur ne soit capté par le micro.</div>
+</div>
+
+<div class="card">
+  <div class="card-title">🔑 Configuration Gemini Live</div>
+  <label>Clé API Google AI Studio (sauvegardée sur votre iPhone)</label>
+  <input type="password" id="apiKey" placeholder="AIza..." />
+  <label>Modèle Live</label>
+  <select id="modelName">
+    <option value="gemini-2.0-flash-exp">gemini-2.0-flash-exp</option>
+    <option value="gemini-2.0-flash-live-001">gemini-2.0-flash-live-001</option>
+    <option value="gemini-live-2.5-flash-preview">gemini-live-2.5-flash-preview</option>
+    <option value="gemini-2.5-flash-native-audio-preview-09-2025">gemini-2.5-flash-native-audio-preview-09-2025</option>
+  </select>
+  <div class="hint">Si un modèle indique une erreur, essayez-en un autre dans la liste.</div>
+</div>
+
+<div class="card">
+  <div class="meter-wrap"><div class="meter" id="meter"></div></div>
+  <button class="btn" id="startBtn">▶ Démarrer la traduction live</button>
+  <button class="btn stop" id="stopBtn" style="display:none;">⏹ Couper le micro</button>
+</div>
+
+<div class="card">
+  <div class="card-title">📝 Journal en direct</div>
+  <div class="log-box" id="logBox"></div>
+  <button class="btn secondary" id="clearBtn" style="margin-top:10px;">Effacer le journal</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Sauvegarde locale des réglages
+['apiKey','modelName','targetLang','voiceName','accent','tone','customPrompt','interlocutorLang'].forEach(id => {
+  const el = $(id);
+  const saved = localStorage.getItem('tool3in1_' + id);
+  if (saved !== null) el.value = saved;
+  el.addEventListener('change', () => localStorage.setItem('tool3in1_' + id, el.value));
+  el.addEventListener('input', () => localStorage.setItem('tool3in1_' + id, el.value));
+});
+if (localStorage.getItem('tool3in1_antiLoop') === '0') $('antiLoop').checked = false;
+$('antiLoop').addEventListener('change', () => localStorage.setItem('tool3in1_antiLoop', $('antiLoop').checked ? '1' : '0'));
+
+// Onglets
+$('tabLocal').onclick = () => { $('tabLocal').classList.add('active'); $('tabCall').classList.remove('active'); };
+$('tabCall').onclick = () => { $('tabCall').classList.add('active'); $('tabLocal').classList.remove('active'); };
+
+let ws = null, audioCtx = null, micStream = null, processor = null;
+let isRunning = false, isModelSpeaking = false;
+let nextPlayTime = 0;
+let currentInputText = '', currentOutputText = '';
+let flushTimer = null;
+
+function log(text, cls = 'log-sys') {
+  const box = $('logBox');
+  const now = new Date().toTimeString().slice(0,8);
+  const div = document.createElement('div');
+  div.className = 'log-line ' + cls;
+  div.textContent = `[${now}] ${text}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+$('clearBtn').onclick = () => { $('logBox').innerHTML = ''; };
+
+function buildSystemPrompt() {
+  const target = $('targetLang').value;
+  const accent = $('accent').value;
+  const tone = $('tone').value;
+  const custom = $('customPrompt').value.trim();
+  return `Tu es un interprète vocal bidirectionnel en temps réel ultra-rapide.
+Détecte automatiquement la langue parlée :
+- Si l'utilisateur parle français, traduis immédiatement en ${target} avec un accent ${accent} et une tonalité ${tone}.
+- Si l'interlocuteur parle ${target} ou une autre langue, traduis immédiatement en français naturel.
+Ne donne jamais d'explications, ne commente pas : prononce uniquement la traduction fluide et naturelle, sans préambule.
+${custom ? 'Consigne supplémentaire : ' + custom : ''}`.trim();
+}
+
+function arrayBufferToBase64(buffer) {
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToInt16(base64) {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+  return new Int16Array(bytes.buffer);
+}
+
+function floatTo16BitPCM(float32) {
+  const buffer = new ArrayBuffer(float32.length * 2);
+  const view = new DataView(buffer);
+  for (let i = 0; i < float32.length; i++) {
+    const s = Math.max(-1, Math.min(1, float32[i]));
+    view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return buffer;
+}
+
+function downsampleBuffer(buffer, inRate, outRate = 16000) {
+  if (inRate === outRate) return buffer;
+  const ratio = inRate / outRate;
+  const newLen = Math.round(buffer.length / ratio);
+  const result = new Float32Array(newLen);
+  let offsetResult = 0, offsetBuffer = 0;
+  while (offsetResult < result.length) {
+    const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+    let accum = 0, count = 0;
+    for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
+      accum += buffer[i]; count++;
+    }
+    result[offsetResult] = count ? accum / count : 0;
+    offsetResult++;
+    offsetBuffer = nextOffsetBuffer;
+  }
+  return result;
+}
+
+function playPcm24k(base64) {
+  if (!audioCtx) return;
+  const int16 = base64ToInt16(base64);
+  const float32 = new Float32Array(int16.length);
+  for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
+  const buffer = audioCtx.createBuffer(1, float32.length, 24000);
+  buffer.copyToChannel(float32, 0);
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  if (nextPlayTime < now) nextPlayTime = now;
+  src.start(nextPlayTime);
+  nextPlayTime += buffer.duration;
+  isModelSpeaking = true;
+  src.onended = () => {
+    if (audioCtx.currentTime >= nextPlayTime - 0.05) isModelSpeaking = false;
+  };
+}
+
+function scheduleFlush() {
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(() => {
+    if (currentInputText.trim()) {
+      log('Vous (Original) : ' + currentInputText.trim(), 'log-orig');
+      currentInputText = '';
+    }
+    if (currentOutputText.trim()) {
+      log('Vous (Traduit) : ' + currentOutputText.trim(), 'log-trad');
+      currentOutputText = '';
+    }
+  }, 1400);
+}
+
+async function start() {
+  const apiKey = $('apiKey').value.trim();
+  if (!apiKey) { alert('Veuillez entrer votre clé API Gemini.'); return; }
+
+  $('startBtn').disabled = true;
+  $('startBtn').textContent = 'Connexion...';
+
+  try {
+    // Débloquer l'audio iOS
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    const silent = audioCtx.createBuffer(1, 1, 22050);
+    const s = audioCtx.createBufferSource();
+    s.buffer = silent; s.connect(audioCtx.destination); s.start(0);
+
+    // Micro
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+    });
+
+    const model = $('modelName').value;
+    const voice = $('voiceName').value;
+    const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
+
+    ws = new WebSocket(url);
+
+    ws.onopen = () => {
+      const setup = {
+        setup: {
+          model: `models/${model}`,
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } }
+            }
+          },
+          systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {}
+        }
+      };
+      ws.send(JSON.stringify(setup));
+    };
+
+    ws.onmessage = async (ev) => {
+      let msg;
+      try {
+        const raw = ev.data instanceof Blob ? await ev.data.text() : ev.data;
+        msg = JSON.parse(raw);
+      } catch(e) { return; }
+
+      if (msg.setupComplete) {
+        isRunning = true;
+        $('liveBadge').textContent = '● En direct';
+        $('liveBadge').classList.remove('off');
+        $('startBtn').style.display = 'none';
+        $('stopBtn').style.display = 'block';
+        $('startBtn').disabled = false;
+        $('startBtn').textContent = '▶ Démarrer la traduction live';
+        log('Connexion Gemini Live établie. Parlez maintenant !', 'log-sys');
+        startMicCapture();
+      }
+
+      if (msg.serverContent) {
+        const sc = msg.serverContent;
+        if (sc.interrupted) { nextPlayTime = 0; isModelSpeaking = false; }
+        if (sc.inputTranscription?.text) {
+          currentInputText += sc.inputTranscription.text;
+          scheduleFlush();
+        }
+        if (sc.outputTranscription?.text) {
+          currentOutputText += sc.outputTranscription.text;
+          scheduleFlush();
+        }
+        if (sc.modelTurn?.parts) {
+          for (const part of sc.modelTurn.parts) {
+            if (part.inlineData?.data) {
+              playPcm24k(part.inlineData.data);
+            }
+          }
+        }
+        if (sc.turnComplete) scheduleFlush();
+      }
+    };
+
+    ws.onerror = (e) => {
+      log('Erreur WebSocket. Vérifiez la clé API et le modèle choisi.', 'log-sys');
+      stop();
+    };
+
+    ws.onclose = () => {
+      if (isRunning) log('Connexion fermée.', 'log-sys');
+      stop();
+    };
+
+  } catch (err) {
+    alert('Impossible d’accéder au micro ou à l’audio : ' + err.message + '\nAssurez-vous d’être en HTTPS (Safari).');
+    stop();
+  }
+}
+
+function startMicCapture() {
+  const source = audioCtx.createMediaStreamSource(micStream);
+  processor = audioCtx.createScriptProcessor(4096, 1, 1);
+  const inRate = audioCtx.sampleRate;
+
+  processor.onaudioprocess = (e) => {
+    if (!isRunning || !ws || ws.readyState !== WebSocket.OPEN) return;
+
+    const input = e.inputBuffer.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < input.length; i++) peak = Math.max(peak, Math.abs(input[i]));
+    $('meter').style.width = Math.min(100, peak * 180) + '%';
+
+    // Mode anti-boucle : n'envoie pas le micro pendant que l'IA parle
+    if ($('antiLoop').checked && isModelSpeaking) return;
+
+    const down = downsampleBuffer(input, inRate, 16000);
+    const pcm16 = floatTo16BitPCM(down);
+    const b64 = arrayBufferToBase64(pcm16);
+
+    ws.send(JSON.stringify({
+      realtimeInput: {
+        mediaChunks: [{
+          mimeType: 'audio/pcm;rate=16000',
+          data: b64
+        }]
+      }
+    }));
+  };
+
+  source.connect(processor);
+  processor.connect(audioCtx.destination);
+}
+
+function stop() {
+  isRunning = false;
+  $('liveBadge').textContent = '● Hors ligne';
+  $('liveBadge').classList.add('off');
+  $('startBtn').style.display = 'block';
+  $('stopBtn').style.display = 'none';
+  $('startBtn').disabled = false;
+  $('startBtn').textContent = '▶ Démarrer la traduction live';
+  $('meter').style.width = '0%';
+
+  if (processor) { try { processor.disconnect(); } catch(e){} processor = null; }
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  if (ws) { try { ws.close(); } catch(e){} ws = null; }
+  if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; }
+  isModelSpeaking = false;
+}
+
+$('startBtn').onclick = start;
+$('stopBtn').onclick = stop;
+</script>
+</body>
+</html>
